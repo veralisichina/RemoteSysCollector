@@ -1,0 +1,30 @@
+# Кэш интерпретатора Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Виртуальные окружения
+.venv/
+venv/
+env/
+
+# Кэш тестирования и покрытия
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Пользовательские данные и выгруженные отчёты
+hosts.json
+reports/
+*.log
+
+# Сборка исполняемых файлов
+build/
+dist/
+*.spec
+
+# Настройки сред разработки и ОС
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
