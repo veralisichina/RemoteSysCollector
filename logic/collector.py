@@ -160,33 +160,39 @@ class SystemCollector:
 
     def get_processes_info(self, limit: int = 30) -> list[dict[str, Any]]:
         """Возвращает список наиболее ресурсоёмких процессов по памяти."""
-        proc_list: list[dict[str, Any]] = []
-        attrs = ["pid", "name", "username", "status", "cpu_percent", "memory_info"]
+        candidates: list[tuple[float, psutil.Process, dict[str, Any]]] = []
+        attrs = ["pid", "name", "status", "cpu_percent", "memory_info"]
         for proc in psutil.process_iter(attrs=attrs):
             try:
                 info = proc.info
                 mem_info = info.get("memory_info")
                 rss_mb = self.bytes_to_mb(mem_info.rss) if mem_info else 0.0
-                username = info.get("username") or "-"
-                if "\\" in username:
-                    username = username.split("\\")[-1]
-                proc_list.append(
-                    {
-                        "pid": int(info["pid"]),
-                        "name": str(info.get("name") or "unknown"),
-                        "username": username,
-                        "status": str(info.get("status") or "-"),
-                        "cpu_percent": round(float(info.get("cpu_percent") or 0.0), 1),
-                        "memory_mb": rss_mb,
-                    }
-                )
+                candidates.append((rss_mb, proc, info))
             except (psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess):
                 continue
 
-        proc_list.sort(key=lambda item: item["memory_mb"], reverse=True)
-        return proc_list[: max(1, limit)]
+        candidates.sort(key=lambda item: item[0], reverse=True)
+        proc_list: list[dict[str, Any]] = []
+        for rss_mb, proc_obj, info in candidates[: max(1, limit)]:
+            try:
+                username = proc_obj.username() or "-"
+                if "\\" in username:
+                    username = username.split("\\")[-1]
+            except (psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess, OSError):
+                username = "-"
+            proc_list.append(
+                {
+                    "pid": int(info["pid"]),
+                    "name": str(info.get("name") or "unknown"),
+                    "username": username,
+                    "status": str(info.get("status") or "-"),
+                    "cpu_percent": round(float(info.get("cpu_percent") or 0.0), 1),
+                    "memory_mb": rss_mb,
+                }
+            )
+        return proc_list
 
-    def collect_all(self, process_limit: int = 30, cpu_interval: float = 0.15) -> dict[str, Any]:
+    def collect_all(self, process_limit: int = 30, cpu_interval: float = 0.05) -> dict[str, Any]:
         """Формирует полный снимок системной информации в виде словаря."""
         return {
             "collected_at": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),

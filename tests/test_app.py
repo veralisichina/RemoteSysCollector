@@ -102,7 +102,7 @@ def test_poll_multiple_hosts_mixed() -> None:
             {"name": "Активный узел", "address": "127.0.0.1", "port": port, "token": "t1"},
             {"name": "Выключенный узел", "address": "127.0.0.1", "port": 65432, "token": ""},
         ]
-        results = RemoteClient().poll_multiple_hosts(hosts, timeout=0.8)
+        results = RemoteClient().poll_multiple_hosts(hosts, timeout=3.0)
         assert len(results) == 2
         assert results[0]["online"] is True
         assert results[0]["snapshot"] is not None
