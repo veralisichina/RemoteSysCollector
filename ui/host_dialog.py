@@ -37,12 +37,14 @@ class HostDialog(tk.Toplevel):
         self.var_status = tk.StringVar(value="")
 
         self._build_ui()
-        self._center_window(460, 340)
+        self._center_window(520, 360)
         self.bind("<Escape>", lambda _e: self.destroy())
         self.bind("<Return>", lambda _e: self._on_save())
 
-    def _center_window(self, width: int, height: int) -> None:
+    def _center_window(self, min_width: int, min_height: int) -> None:
         self.update_idletasks()
+        width = max(min_width, self.winfo_reqwidth() + 20)
+        height = max(min_height, self.winfo_reqheight() + 20)
         sw = self.winfo_screenwidth()
         sh = self.winfo_screenheight()
         x = max(0, (sw - width) // 2)
@@ -175,11 +177,13 @@ class SummaryPollDialog(tk.Toplevel):
         self.grab_set()
 
         self._build_ui(poll_results)
-        self._center_window(860, 420)
+        self._center_window(960, 440)
         self.bind("<Escape>", lambda _e: self.destroy())
 
-    def _center_window(self, width: int, height: int) -> None:
+    def _center_window(self, min_width: int, min_height: int) -> None:
         self.update_idletasks()
+        width = max(min_width, self.winfo_reqwidth() + 24)
+        height = max(min_height, self.winfo_reqheight() + 24)
         sw = self.winfo_screenwidth()
         sh = self.winfo_screenheight()
         x = max(0, (sw - width) // 2)

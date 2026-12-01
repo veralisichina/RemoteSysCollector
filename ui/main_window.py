@@ -32,8 +32,14 @@ class MainWindow:
         self._polling_busy: bool = False
 
         self.root.title("RemoteSysCollector — Автоматизированный сбор системной информации")
-        self.root.geometry("1240x760")
-        self.root.minsize(1040, 660)
+        sw = self.root.winfo_screenwidth()
+        sh = self.root.winfo_screenheight()
+        win_w = min(1580, max(1280, sw - 80))
+        win_h = min(920, max(760, sh - 100))
+        pos_x = max(10, (sw - win_w) // 2)
+        pos_y = max(10, (sh - win_h) // 2 - 15)
+        self.root.geometry(f"{win_w}x{win_h}+{pos_x}+{pos_y}")
+        self.root.minsize(1160, 720)
         self.root.configure(bg="#F1F5F9")
 
         self._configure_styles()
@@ -101,8 +107,8 @@ class MainWindow:
         style.configure("TNotebook", background="#F1F5F9", borderwidth=0)
         style.configure(
             "TNotebook.Tab",
-            font=("Segoe UI", 10, "bold"),
-            padding=(14, 7),
+            font=("Segoe UI", 9, "bold"),
+            padding=(12, 6),
             background="#E2E8F0",
             foreground="#334155",
         )
@@ -182,22 +188,20 @@ class MainWindow:
         left = tk.Frame(
             body,
             bg="#FFFFFF",
-            width=325,
             padx=14,
-            pady=14,
+            pady=12,
             highlightbackground="#CBD5E1",
             highlightthickness=1,
         )
         left.pack(side=tk.LEFT, fill=tk.Y, padx=(0, 14))
-        left.pack_propagate(False)
 
         tk.Label(
             left,
             text="Удалённые узлы",
-            font=("Segoe UI", 12, "bold"),
+            font=("Segoe UI", 11, "bold"),
             bg="#FFFFFF",
             fg="#0F172A",
-        ).pack(anchor="w", pady=(0, 8))
+        ).pack(anchor="w", pady=(0, 6))
 
         tree_frame = tk.Frame(left, bg="#FFFFFF")
         tree_frame.pack(fill=tk.X)
@@ -205,13 +209,13 @@ class MainWindow:
             tree_frame,
             columns=("name", "addr"),
             show="headings",
-            height=8,
+            height=6,
             selectmode="browse",
         )
         self.hosts_tree.heading("name", text="Название")
         self.hosts_tree.heading("addr", text="Адрес:Порт")
-        self.hosts_tree.column("name", width=150, anchor="w")
-        self.hosts_tree.column("addr", width=135, anchor="w")
+        self.hosts_tree.column("name", width=165, anchor="w")
+        self.hosts_tree.column("addr", width=145, anchor="w")
         self.hosts_tree.pack(fill=tk.X)
 
         crud_row = tk.Frame(left, bg="#FFFFFF")
@@ -383,10 +387,10 @@ class MainWindow:
         tk.Label(
             card,
             textvariable=main_var,
-            font=("Segoe UI", 14, "bold"),
+            font=("Segoe UI", 11, "bold"),
             bg="#FFFFFF",
             fg="#0F172A",
-        ).pack(anchor="w", pady=(4, 4))
+        ).pack(anchor="w", pady=(3, 4))
 
         bar: ttk.Progressbar | None = None
         if with_bar:
