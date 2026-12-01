@@ -409,6 +409,7 @@ class MainWindow:
             font=("Segoe UI", 8),
             bg="#FFFFFF",
             fg="#475569",
+            justify="left",
         ).pack(anchor="w")
         return bar
 
@@ -549,9 +550,9 @@ class MainWindow:
             )
             port = self.demo_agent.start_background()
             self.lbl_agent_state.configure(
-                text=f"Локальный демо-агент: активен (127.0.0.1:{port})", fg="#4ADE80"
+                text=f"Демо-агент: активен (127.0.0.1:{port})", fg="#4ADE80"
             )
-            self.btn_demo_agent.configure(text="Остановить демо-агент")
+            self.btn_demo_agent.configure(text="Остановить агент")
             self.var_statusbar.set(
                 f"Запущен встроенный агент на 127.0.0.1:{port} (токен: demo-token)."
             )
@@ -666,24 +667,24 @@ class MainWindow:
         net = snapshot["network"]
 
         self.var_card_os_main.set(os_info["hostname"])
-        self.var_card_os_sub.set(f"{os_info['os_name']} | Uptime: {os_info['uptime_human']}")
+        self.var_card_os_sub.set(f"{os_info['os_name']} ({os_info['uptime_human']})")
 
         self.var_card_cpu_main.set(f"{cpu['usage_percent']} %")
         freq_txt = f"{int(cpu['freq_current_mhz'])} МГц" if cpu["freq_current_mhz"] else "н/д"
         self.var_card_cpu_sub.set(
-            f"Ядра: {cpu['physical_cores']} физ. / {cpu['logical_cores']} лог. | {freq_txt}"
+            f"Ядра: {cpu['physical_cores']} физ. / {cpu['logical_cores']} лог. ({freq_txt})"
         )
         if self.pb_cpu is not None:
             self.pb_cpu["value"] = cpu["usage_percent"]
 
         self.var_card_ram_main.set(f"{mem['ram_used_gb']} / {mem['ram_total_gb']} ГБ")
         self.var_card_ram_sub.set(
-            f"Занято: {mem['ram_percent']}% | Свободно: {mem['ram_available_gb']} ГБ"
+            f"Занято {mem['ram_percent']}% | Своб. {mem['ram_available_gb']} ГБ"
         )
         if self.pb_ram is not None:
             self.pb_ram["value"] = mem["ram_percent"]
 
-        self.var_card_net_main.set(f"{net['sent_mb']} / {net['recv_mb']} МБ")
+        self.var_card_net_main.set(f"{round(net['sent_mb'], 1)} / {round(net['recv_mb'], 1)} МБ")
         self.var_card_net_sub.set(f"Снимок: {snapshot['collected_at']}")
 
         # Вкладка 1: Общие сведения
