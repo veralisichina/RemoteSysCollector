@@ -6,6 +6,15 @@
 
 ---
 
+## Быстрый запуск готового `.exe` (Windows 10/11, без установки Python)
+
+Готовые исполняемые файлы опубликованы в разделе **[Releases (v1.0.0)](https://github.com/veralisichina/RemoteSysCollector/releases/latest)**:
+
+- **[Скачать RemoteSysCollector.exe](https://github.com/veralisichina/RemoteSysCollector/releases/latest/download/RemoteSysCollector.exe)** — главное приложение с графическим интерфейсом (при запуске автоматически поднимает локальный демо-агент — достаточно открыть файл и нажать **«Собрать данные с узла»**).
+- **[Скачать RemoteSysAgent.exe](https://github.com/veralisichina/RemoteSysCollector/releases/latest/download/RemoteSysAgent.exe)** — агент для запуска на втором (удалённом) компьютере в локальной сети; сразу выводит в окно свой IP-адрес, порт `8765` и токен `demo-token`.
+
+---
+
 ## Основные возможности
 
 - **Клиент-серверная архитектура (Клиент + легковесный HTTP-агент)**: опрос удалённых компьютеров под управлением ОС Windows и Linux по протоколу HTTP/JSON.

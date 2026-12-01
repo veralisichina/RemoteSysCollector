@@ -25,10 +25,20 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--token",
-        default="",
-        help="Секретный токен доступа X-Auth-Token (необязательно)",
+        default="demo-token",
+        help="Секретный токен доступа X-Auth-Token (по умолчанию demo-token)",
     )
     return parser.parse_args()
+
+
+def _detect_lan_ip() -> str:
+    import socket
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect(("8.8.8.8", 80))
+            return s.getsockname()[0]
+    except OSError:
+        return "127.0.0.1"
 
 
 def main() -> int:
@@ -37,10 +47,17 @@ def main() -> int:
         print("Ошибка: порт должен находиться в диапазоне 1..65535.", file=sys.stderr)
         return 1
 
+    lan_ip = _detect_lan_ip()
     service = AgentService(host=args.host, port=args.port, token=args.token)
-    auth_mode = "включена (X-Auth-Token)" if args.token.strip() else "отключена"
-    print(f"Агент RemoteSysCollector запущен на http://{args.host}:{args.port}")
-    print(f"Проверка токена: {auth_mode}. Для остановки нажмите Ctrl+C.")
+    auth_mode = f"включена (токен: {args.token.strip()})" if args.token.strip() else "отключена"
+    print("=" * 62)
+    print("  Агент RemoteSysCollector успешно запущен!")
+    print(f"  IP-адрес этого ПК в локальной сети: {lan_ip}")
+    print(f"  Порт подключения:                   {args.port}")
+    print(f"  Проверка токена:                    {auth_mode}")
+    print("  Введите эти данные в окне «+ Добавить» на главном ПК.")
+    print("  Для остановки агента закройте окно или нажмите Ctrl+C.")
+    print("=" * 62)
     try:
         service.serve_forever()
     except KeyboardInterrupt:

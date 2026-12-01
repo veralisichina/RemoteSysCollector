@@ -45,7 +45,22 @@ class MainWindow:
         self._configure_styles()
         self._build_layout()
         self._refresh_hosts_tree(select_index=0)
+        self._auto_start_demo_agent()
         self.root.protocol("WM_DELETE_WINDOW", self.on_close)
+
+    def _auto_start_demo_agent(self) -> None:
+        """Автоматически поднимает локальный демо-агент при наличии свободного порта 8765."""
+        try:
+            self.demo_agent = AgentService(
+                host="127.0.0.1", port=8765, token="demo-token"
+            )
+            port = self.demo_agent.start_background()
+            self.lbl_agent_state.configure(
+                text=f"Демо-агент: активен (127.0.0.1:{port})", fg="#4ADE80"
+            )
+            self.btn_demo_agent.configure(text="Остановить агент")
+        except OSError:
+            self.demo_agent = None
 
     def _configure_styles(self) -> None:
         style = ttk.Style(self.root)
